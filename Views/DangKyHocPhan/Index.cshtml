@@ -1,0 +1,216 @@
+﻿@model IEnumerable<QuanLyDiemSinhVien.Models.MonHoc>
+
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    var sinhVien = ViewBag.SinhVien as QuanLyDiemSinhVien.Models.SinhVien;
+    var monHocDaDangKy = ViewBag.MonHocDaDangKy as IEnumerable<QuanLyDiemSinhVien.Models.DangKyMonHoc>;
+    var tongTinChi = ViewBag.TongTinChi as int?;
+}
+
+<h2><i class="fas fa-clipboard-list"></i> Đăng ký học phần</h2>
+
+<!-- Thông tin sinh viên -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-user"></i> Thông tin sinh viên
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td width="40%"><strong>Mã sinh viên:</strong></td>
+                        <td>@sinhVien?.MaSV</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Họ tên:</strong></td>
+                        <td>@sinhVien?.HoTen</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Khoa:</strong></td>
+                        <td>@sinhVien?.Khoa?.TenKhoa</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Học kỳ:</strong></td>
+                        <td><span class="badge bg-info">HK @ViewBag.HocKy - Năm @ViewBag.NamHoc</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-chart-pie"></i> Thống kê đăng ký
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td width="40%"><strong>Số môn đã đăng ký:</strong></td>
+                        <td><span class="badge bg-info">@(monHocDaDangKy?.Count() ?? 0) môn</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tổng tín chỉ:</strong></td>
+                        <td><span class="badge bg-warning text-dark">@(tongTinChi ?? 0) / 24 TC</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tín chỉ còn lại:</strong></td>
+                        <td><span class="badge bg-success">@(24 - (tongTinChi ?? 0)) TC</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar @(tongTinChi >= 24 ? "bg-danger" : tongTinChi >= 18 ? "bg-warning" : "bg-success")"
+                                     role="progressbar"
+                                     style="width: @(tongTinChi * 100 / 24)%">
+                                    @(tongTinChi * 100 / 24)%
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Môn học đã đăng ký -->
+@if (monHocDaDangKy != null && monHocDaDangKy.Any())
+{
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white">
+            <i class="fas fa-check-circle"></i> Các môn học đã đăng ký (@monHocDaDangKy.Count() môn)
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã môn</th>
+                            <th>Tên môn học</th>
+                            <th>Tín chỉ</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt = 1;
+                        }
+                        @foreach (var dk in monHocDaDangKy)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td><strong>@dk.MaMH</strong></td>
+                                <td>@dk.MonHoc?.TenMH</td>
+                                <td><span class="badge bg-info">@dk.MonHoc?.SoTinChi TC</span></td>
+                                <td>@dk.NgayDangKy.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger"
+                                            onclick="huyDangKy('@dk.MaMH', '@dk.MonHoc?.TenMH')">
+                                        <i class="fas fa-times"></i> Hủy
+                                    </button>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Môn học có thể đăng ký -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-list"></i> Danh sách môn học có thể đăng ký
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã môn</th>
+                            <th>Tên môn học</th>
+                            <th>Tín chỉ</th>
+                            <th>Lý thuyết</th>
+                            <th>Thực hành</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt2 = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@stt2</td>
+                                <td><strong>@item.MaMH</strong></td>
+                                <td>@item.TenMH</td>
+                                <td><span class="badge bg-info">@item.SoTinChi TC</span></td>
+                                <td>@item.SoTietLyThuyet tiết</td>
+                                <td>@item.SoTietThucHanh tiết</td>
+                                <td>
+                                    <button class="btn btn-sm btn-success"
+                                            onclick="dangKy('@item.MaMH', '@item.TenMH', @item.SoTinChi)"
+                                    @(tongTinChi + item.SoTinChi > 24 ? "disabled" : "")>
+                                        <i class="fas fa-plus-circle"></i> Đăng ký
+                                    </button>
+                                </td>
+                            </tr>
+                            stt2++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Bạn đã đăng ký hết các môn học của khoa.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function dangKy(maMH, tenMH, soTinChi) {
+            var tongTinChi = @(tongTinChi ?? 0);
+            if (tongTinChi + soTinChi > 24) {
+                alert('Vượt quá số tín chỉ tối đa (24 TC/học kỳ)!');
+                return;
+            }
+
+            if (confirm('Bạn có chắc muốn đăng ký môn "' + tenMH + '"?')) {
+                $.post('@Url.Action("DangKy")', { maMH: maMH }, function(data) {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + data.message);
+                    }
+                });
+            }
+        }
+
+        function huyDangKy(maMH, tenMH) {
+            if (confirm('Bạn có chắc muốn hủy đăng ký môn "' + tenMH + '"?')) {
+                $.post('@Url.Action("HuyDangKy")', { maMH: maMH }, function(data) {
+                    if (data.success) {
+                        alert(data.message);
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + data.message);
+                    }
+                });
+            }
+        }
+    </script>
+}

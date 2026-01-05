@@ -1,0 +1,217 @@
+﻿@model QuanLyDiemSinhVien.Models.SinhVien
+
+@{
+    ViewData["Title"] = "Kết quả học tập";
+    var gpa = ViewBag.GPA as QuanLyDiemSinhVien.Models.GPAViewModel;
+    var gpaTheoKy = ViewBag.GPATheoKy as List<QuanLyDiemSinhVien.Controllers.GPATheoKyViewModel>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-chart-line"></i> Kết quả học tập chi tiết</h2>
+    <a asp-action="DanhSachSinhVien" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<div class="row mb-4">
+    <!-- Thông tin sinh viên -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-user"></i> Thông tin sinh viên
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td width="40%"><strong>Mã SV:</strong></td>
+                        <td>@Model.MaSV</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Họ tên:</strong></td>
+                        <td>@Model.HoTen</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ngày sinh:</strong></td>
+                        <td>@Model.NgaySinh.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Giới tính:</strong></td>
+                        <td>@Model.GioiTinh</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lớp:</strong></td>
+                        <td>@Model.LopHoc?.TenLop</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SĐT:</strong></td>
+                        <td>@Model.SoDienThoai</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email:</strong></td>
+                        <td>@Model.Email</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- GPA Tổng kết -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-graduation-cap"></i> Kết quả học tập tổng kết
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded">
+                            <h4 class="text-primary">@gpa.GPA10.ToString("F2")</h4>
+                            <small class="text-muted">GPA (Thang 10)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded">
+                            <h4 class="text-success">@gpa.GPA4.ToString("F2")</h4>
+                            <small class="text-muted">GPA (Thang 4)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded">
+                            <h4 class="text-info">@gpa.TongTinChi</h4>
+                            <small class="text-muted">Tổng tín chỉ</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded">
+                            <h4 class="text-warning">@gpa.SoMonHoc</h4>
+                            <small class="text-muted">Số môn học</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 text-center">
+                    <h5>
+                        Xếp loại:
+                        <span class="badge bg-@(gpa.XepLoai10 == "Giỏi" ? "success" :
+                                                 gpa.XepLoai10 == "Khá" ? "primary" :
+                                                 gpa.XepLoai10 == "Trung bình" ? "info" :
+                                                 gpa.XepLoai10 == "Yếu" ? "warning" : "danger")">
+                            @gpa.XepLoai10
+                        </span>
+                    </h5>
+                </div>
+
+                @if (gpa.GPA10 < 1.5)
+                {
+                    <div class="alert alert-danger mt-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Cảnh báo:</strong> GPA dưới 1.5 - Sinh viên cần hỗ trợ học tập!
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ GPA theo học kỳ -->
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <i class="fas fa-chart-line"></i> Xu hướng GPA theo học kỳ
+    </div>
+    <div class="card-body">
+        <canvas id="chartGPATheoKy" height="80"></canvas>
+    </div>
+</div>
+
+<!-- Bảng điểm chi tiết -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-table"></i> Bảng điểm chi tiết
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Môn học</th>
+                        <th>Tín chỉ</th>
+                        <th>Học kỳ</th>
+                        <th>CC</th>
+                        <th>QK</th>
+                        <th>Thi</th>
+                        <th>Tổng kết</th>
+                        <th>Xếp loại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var diem in Model.Diems.OrderByDescending(d => d.NamHoc).ThenByDescending(d => d.HocKy))
+                    {
+                        <tr>
+                            <td>@stt</td>
+                            <td>@diem.MonHoc?.TenMH</td>
+                            <td>@diem.MonHoc?.SoTinChi TC</td>
+                            <td>HK@(diem.HocKy)/@(diem.NamHoc)</td>
+                            <td>@diem.DiemChuyenCan?.ToString("F1")</td>
+                            <td>@diem.DiemQuaKy?.ToString("F1")</td>
+                            <td>@diem.DiemThi?.ToString("F1")</td>
+                            <td><strong>@diem.DiemTongKet?.ToString("F1")</strong></td>
+                            <td>
+                                <span class="badge bg-@(diem.XepLoai4 == "A+" || diem.XepLoai4 == "A" ? "success" :
+                                                        diem.XepLoai4 == "B+" || diem.XepLoai4 == "B" ? "primary" :
+                                                        diem.XepLoai4 == "C+" || diem.XepLoai4 == "C" ? "info" :
+                                                        diem.XepLoai4 == "D+" || diem.XepLoai4 == "D" ? "warning" : "danger")">
+                                    @diem.XepLoai4
+                                </span>
+                            </td>
+                        </tr>
+                        stt++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Biểu đồ GPA theo học kỳ
+        var ctx = document.getElementById('chartGPATheoKy').getContext('2d');
+        var chartGPA = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [@Html.Raw(string.Join(",", gpaTheoKy.Select(g => $"'HK{g.HocKy}/{g.NamHoc}'")))],
+                datasets: [{
+                    label: 'GPA (Thang 10)',
+                    data: [@Html.Raw(string.Join(",", gpaTheoKy.Select(g => g.GPA10)))],
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    </script>
+}

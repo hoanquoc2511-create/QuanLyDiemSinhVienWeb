@@ -1,0 +1,92 @@
+﻿@model QuanLyDiemSinhVien.Models.GiangDay
+
+@{
+    ViewData["Title"] = "Sửa lịch học";
+}
+
+<h2><i class="fas fa-edit"></i> Sửa lịch học</h2>
+
+<div class="card">
+    <div class="card-header bg-warning text-white">
+        <i class="fas fa-calendar-edit"></i> Chỉnh sửa thông tin lịch học
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" name="oldMaGV" value="@ViewBag.OldMaGV" />
+            <input type="hidden" name="oldMaMH" value="@ViewBag.OldMaMH" />
+            <input type="hidden" name="oldHocKy" value="@ViewBag.OldHocKy" />
+            <input type="hidden" name="oldNamHoc" value="@ViewBag.OldNamHoc" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Giảng viên <span class="text-danger">*</span></label>
+                    <select asp-for="MaGV" class="form-select" required>
+                        <option value="">-- Chọn giảng viên --</option>
+                        @foreach (var gv in ViewBag.GiangViens as List<QuanLyDiemSinhVien.Models.GiangVien>)
+                        {
+                            <option value="@gv.MaGV" selected="@(gv.MaGV == Model.MaGV)">
+                                @gv.HoTen (@gv.Khoa?.TenKhoa)
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="MaGV" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Môn học <span class="text-danger">*</span></label>
+                    <select asp-for="MaMH" class="form-select" required>
+                        <option value="">-- Chọn môn học --</option>
+                        @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                        {
+                            <option value="@mh.MaMH" selected="@(mh.MaMH == Model.MaMH)">
+                                @mh.TenMH (@mh.SoTinChi TC)
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="MaMH" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Học kỳ <span class="text-danger">*</span></label>
+                    <select asp-for="HocKy" class="form-select" required>
+                        <option value="1" selected="@(Model.HocKy == 1)">Học kỳ 1</option>
+                        <option value="2" selected="@(Model.HocKy == 2)">Học kỳ 2</option>
+                        <option value="3" selected="@(Model.HocKy == 3)">Học kỳ 3 (Hè)</option>
+                    </select>
+                    <span asp-validation-for="HocKy" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Năm học <span class="text-danger">*</span></label>
+                    <input asp-for="NamHoc" type="number" class="form-control"
+                           min="2020" max="2030" required />
+                    <span asp-validation-for="NamHoc" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Cảnh báo:</strong> Nếu thay đổi môn học hoặc học kỳ, hãy kiểm tra lại danh sách sinh viên đã đăng ký.
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save"></i> Cập nhật
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

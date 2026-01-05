@@ -1,0 +1,106 @@
+﻿@model QuanLyDiemSinhVien.Models.MonHoc
+
+@{
+    ViewData["Title"] = "Chi tiết môn học";
+}
+
+<h2><i class="fas fa-info-circle"></i> Chi tiết môn học</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-book"></i> Thông tin môn học
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="200">Mã môn học:</th>
+                        <td><strong>@Model.MaMH</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Tên môn học:</th>
+                        <td>@Model.TenMH</td>
+                    </tr>
+                    <tr>
+                        <th>Số tín chỉ:</th>
+                        <td><span class="badge bg-primary">@Model.SoTinChi TC</span></td>
+                    </tr>
+                    <tr>
+                        <th>Số tiết lý thuyết:</th>
+                        <td>@Model.SoTietLyThuyet tiết</td>
+                    </tr>
+                    <tr>
+                        <th>Số tiết thực hành:</th>
+                        <td>@Model.SoTietThucHanh tiết</td>
+                    </tr>
+                    <tr>
+                        <th>Tổng số tiết:</th>
+                        <td><strong>@(Model.SoTietLyThuyet + Model.SoTietThucHanh) tiết</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>@Model.Khoa?.TenKhoa</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        @if (Model.GiangDays.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chalkboard-teacher"></i> Giảng viên giảng dạy
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Giảng viên</th>
+                                <th>Học kỳ</th>
+                                <th>Năm học</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var gd in Model.GiangDays)
+                            {
+                                <tr>
+                                    <td>@gd.GiangVien?.HoTen</td>
+                                    <td>@gd.HocKy</td>
+                                    <td>@gd.NamHoc</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="mt-3">
+    @if (Context.Session.GetString("VaiTro") == "Admin")
+    {
+        <a asp-action="Edit" asp-route-id="@Model.MaMH" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Sửa
+        </a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+```
+
+**Lưu: Ctrl + S**
+
+---
+
+## ✅ HOÀN THÀNH MONHOC VIEWS
+```
+✅ Views/MonHoc/Index.cshtml
+✅ Views/MonHoc/Create.cshtml
+✅ Views/MonHoc/Edit.cshtml
+✅ Views/MonHoc/Delete.cshtml
+✅ Views/MonHoc/Details.cshtml

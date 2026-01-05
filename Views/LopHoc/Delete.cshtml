@@ -1,0 +1,44 @@
+﻿@model QuanLyDiemSinhVien.Models.LopHoc
+
+@{
+    ViewData["Title"] = "Xóa lớp học";
+}
+
+<h2 class="text-danger"><i class="fas fa-trash"></i> Xóa lớp học</h2>
+
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa lớp học này?
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Mã lớp:</dt>
+            <dd class="col-sm-9">@Model.MaLop</dd>
+
+            <dt class="col-sm-3">Tên lớp:</dt>
+            <dd class="col-sm-9">@Model.TenLop</dd>
+
+            <dt class="col-sm-3">Năm nhập học:</dt>
+            <dd class="col-sm-9">@Model.NamNhapHoc</dd>
+
+            <dt class="col-sm-3">Sĩ số:</dt>
+            <dd class="col-sm-9">@Model.SiSo sinh viên</dd>
+
+            <dt class="col-sm-3">Khoa:</dt>
+            <dd class="col-sm-9">@Model.Khoa?.TenKhoa</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="MaLop" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Xác nhận xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

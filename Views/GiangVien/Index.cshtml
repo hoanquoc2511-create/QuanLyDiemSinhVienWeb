@@ -1,0 +1,93 @@
+﻿@model IEnumerable<QuanLyDiemSinhVien.Models.GiangVien>
+
+@{
+    ViewData["Title"] = "Danh sách giảng viên";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-chalkboard-teacher"></i> Danh sách giảng viên</h2>
+    <div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Thêm mới
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="Tìm kiếm theo tên hoặc mã GV..." value="@Context.Request.Query["search"]" />
+            </div>
+            <div class="col-md-4">
+                <select name="maKhoa" class="form-select">
+                    <option value="">-- Tất cả khoa --</option>
+                    @foreach (var khoa in ViewBag.Khoas as List<QuanLyDiemSinhVien.Models.Khoa>)
+                    {
+                        <option value="@khoa.MaKhoa" selected="@(Context.Request.Query["maKhoa"] == khoa.MaKhoa)">@khoa.TenKhoa</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Tìm kiếm
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã GV</th>
+                        <th>Họ tên</th>
+                        <th>Ngày sinh</th>
+                        <th>Giới tính</th>
+                        <th>Chức vụ</th>
+                        <th>Học vị</th>
+                        <th>Khoa</th>
+                        <th>SĐT</th>
+                        <th>Email</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.MaGV</strong></td>
+                            <td>@item.HoTen</td>
+                            <td>@item.NgaySinh.ToString("dd/MM/yyyy")</td>
+                            <td>@item.GioiTinh</td>
+                            <td>@item.ChucVu</td>
+                            <td><span class="badge bg-info">@item.HocVi</span></td>
+                            <td>@item.Khoa?.TenKhoa</td>
+                            <td>@item.SoDienThoai</td>
+                            <td>@item.Email</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@item.MaGV" class="btn btn-info" title="Chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.MaGV" class="btn btn-warning" title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaGV" class="btn btn-danger" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Không tìm thấy giảng viên nào.
+            </div>
+        }
+    </div>
+</div>

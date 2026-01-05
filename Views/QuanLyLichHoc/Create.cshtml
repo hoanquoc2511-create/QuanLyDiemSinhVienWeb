@@ -1,0 +1,117 @@
+﻿@model QuanLyDiemSinhVien.Models.GiangDay
+
+@{
+    ViewData["Title"] = "Thêm lịch học";
+}
+
+<h2><i class="fas fa-plus-circle"></i> Thêm lịch học mới</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-calendar-plus"></i> Thông tin lịch học
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Giảng viên <span class="text-danger">*</span></label>
+                            <select asp-for="MaGV" class="form-select" required>
+                                <option value="">-- Chọn giảng viên --</option>
+                                @foreach (var gv in ViewBag.GiangViens as List<QuanLyDiemSinhVien.Models.GiangVien>)
+                                {
+                                    <option value="@gv.MaGV">
+                                        @gv.HoTen (@gv.Khoa?.TenKhoa)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaGV" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Môn học <span class="text-danger">*</span></label>
+                            <select asp-for="MaMH" class="form-select" required>
+                                <option value="">-- Chọn môn học --</option>
+                                @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                                {
+                                    <option value="@mh.MaMH">
+                                        @mh.TenMH (@mh.SoTinChi TC - @mh.Khoa?.TenKhoa)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaMH" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Học kỳ <span class="text-danger">*</span></label>
+                            <select asp-for="HocKy" class="form-select" required>
+                                <option value="1">Học kỳ 1</option>
+                                <option value="2">Học kỳ 2</option>
+                                <option value="3">Học kỳ 3 (Hè)</option>
+                            </select>
+                            <span asp-validation-for="HocKy" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Năm học <span class="text-danger">*</span></label>
+                            <input asp-for="NamHoc" type="number" class="form-control"
+                                   min="2020" max="2030" required />
+                            <span asp-validation-for="NamHoc" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Lưu ý:</strong> Hệ thống sẽ tự động kiểm tra trùng lịch học.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu lịch học
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <i class="fas fa-lightbulb"></i> Hướng dẫn
+            </div>
+            <div class="card-body">
+                <h6>Quy trình thêm lịch học:</h6>
+                <ol>
+                    <li>Chọn <strong>Giảng viên</strong> phụ trách</li>
+                    <li>Chọn <strong>Môn học</strong> giảng dạy</li>
+                    <li>Chọn <strong>Học kỳ</strong> và <strong>Năm học</strong></li>
+                    <li>Nhấn <strong>Lưu</strong></li>
+                </ol>
+
+                <hr>
+
+                <h6>Lưu ý:</h6>
+                <ul>
+                    <li>Mỗi GV chỉ dạy 1 môn/học kỳ/năm</li>
+                    <li>Nên phân công GV theo chuyên môn khoa</li>
+                    <li>Kiểm tra khối lượng công việc GV</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

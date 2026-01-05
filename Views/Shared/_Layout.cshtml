@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản lý Điểm Sinh viên</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+        }
+
+            .nav-link:hover {
+                color: white !important;
+            }
+
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background: #88AAE5;
+            border-right: 1px solid #dee2e6;
+        }
+
+            .sidebar .nav-link {
+                color: #495057;
+                padding: 12px 20px;
+                border-left: 3px solid transparent;
+            }
+
+                .sidebar .nav-link:hover,
+                .sidebar .nav-link.active {
+                    background: cornflowerblue;
+                    border-left-color: var(--primary-color);
+                    color: var(--primary-color);
+                }
+
+                .sidebar .nav-link i {
+                    margin-right: 10px;
+                    width: 20px;
+                }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+        .table {
+            background: white;
+        }
+
+        .badge {
+            padding: 6px 12px;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-graduation-cap"></i> Quản lý Điểm SV
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    @if (Context.Session.GetString("TenDangNhap") != null)
+                    {
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <span class="navbar-text text-white me-3">
+                                    <i class="fas fa-user-circle"></i> @Context.Session.GetString("HoTen")
+                                    <small class="ms-1">(@Context.Session.GetString("VaiTro"))</small>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="ChangePassword">
+                                    <i class="fas fa-key"></i> Đổi MK
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (Context.Session.GetString("TenDangNhap") != null)
+    {
+        var vaiTro = Context.Session.GetString("VaiTro");
+        <div class="container-fluid">
+            <div class="row">
+                <nav class="col-md-2 d-md-block sidebar">
+                    <div class="position-sticky pt-3">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    <i class="fas fa-home"></i> Trang chủ
+                                </a>
+                            </li>
+
+                            @if (vaiTro == "Admin")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="SinhVien" asp-action="Index">
+                                        <i class="fas fa-user-graduate"></i> Sinh viên
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="GiangVien" asp-action="Index">
+                                        <i class="fas fa-chalkboard-teacher"></i> Giảng viên
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="MonHoc" asp-action="Index">
+                                        <i class="fas fa-book"></i> Môn học
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="LopHoc" asp-action="Index">
+                                        <i class="fas fa-users"></i> Lớp học
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="QuanLyLichHoc" asp-action="Index">
+                                        <i class="fas fa-calendar-week"></i> Lịch học
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Diem" asp-action="Index">
+                                        <i class="fas fa-star"></i> Điểm
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="TaiKhoan" asp-action="Index">
+                                        <i class="fas fa-user-cog"></i> Tài khoản
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="BaoCao" asp-action="Index">
+                                        <i class="fas fa-chart-bar"></i> Báo cáo
+                                    </a>
+                                </li>
+                            }
+
+                            @if (vaiTro == "GiangVien")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="LichHoc" asp-action="Index">
+                                        <i class="fas fa-calendar-alt"></i> Lịch giảng dạy
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Diem" asp-action="Index">
+                                        <i class="fas fa-star"></i> Quản lý điểm
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="SinhVien" asp-action="Index">
+                                        <i class="fas fa-user-graduate"></i> Sinh viên
+                                    </a>
+                                </li>
+                            }
+                            @if (vaiTro == "CoVan")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="CoVan" asp-action="Dashboard">
+                                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="CoVan" asp-action="DanhSachSinhVien">
+                                        <i class="fas fa-users"></i> Sinh viên lớp
+                                    </a>
+                                </li>
+                            }
+
+                            @if (vaiTro == "SinhVien")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Diem" asp-action="Index">
+                                        <i class="fas fa-star"></i> Xem điểm
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="LichHoc" asp-action="Index">
+                                        <i class="fas fa-calendar-alt"></i> Lịch học
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="LichThi" asp-action="Index">
+                                        <i class="fas fa-file-signature"></i> Lịch thi
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="DangKyHocPhan" asp-action="Index">
+                                        <i class="fas fa-clipboard-list"></i> Đăng ký học phần
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Account" asp-action="Profile">
+                                        <i class="fas fa-id-card"></i> Thông tin cá nhân
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </nav>
+
+                <main class="col-md-10 ms-sm-auto main-content">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle"></i> @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

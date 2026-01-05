@@ -1,0 +1,126 @@
+﻿@model QuanLyDiemSinhVien.Models.GiangVien
+
+@{
+    ViewData["Title"] = "Chi tiết giảng viên";
+}
+
+<h2><i class="fas fa-info-circle"></i> Chi tiết giảng viên</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user"></i> Thông tin cá nhân
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="150">Mã GV:</th>
+                        <td><strong>@Model.MaGV</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Họ tên:</th>
+                        <td>@Model.HoTen</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày sinh:</th>
+                        <td>@Model.NgaySinh.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    <tr>
+                        <th>Giới tính:</th>
+                        <td>@Model.GioiTinh</td>
+                    </tr>
+                    <tr>
+                        <th>Chức vụ:</th>
+                        <td><span class="badge bg-primary">@Model.ChucVu</span></td>
+                    </tr>
+                    <tr>
+                        <th>Học vị:</th>
+                        <td><span class="badge bg-success">@Model.HocVi</span></td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>@Model.Khoa?.TenKhoa</td>
+                    </tr>
+                    <tr>
+                        <th>SĐT:</th>
+                        <td>@Model.SoDienThoai</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        @if (Model.GiangDays.Any())
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-book"></i> Môn học giảng dạy
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Môn học</th>
+                                <th>Học kỳ</th>
+                                <th>Năm học</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var gd in Model.GiangDays)
+                            {
+                                <tr>
+                                    <td>@gd.MonHoc?.TenMH</td>
+                                    <td>@gd.HocKy</td>
+                                    <td>@gd.NamHoc</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        @if (Model.CoVanHocTaps.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-users"></i> Lớp cố vấn
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Lớp</th>
+                                <th>Từ ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cv in Model.CoVanHocTaps)
+                            {
+                                <tr>
+                                    <td>@cv.LopHoc?.TenLop</td>
+                                    <td>@cv.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.MaGV" class="btn btn-warning">
+        <i class="fas fa-edit"></i> Sửa
+    </a>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>

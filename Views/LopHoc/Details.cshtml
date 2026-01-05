@@ -1,0 +1,115 @@
+﻿@model QuanLyDiemSinhVien.Models.LopHoc
+
+@{
+    ViewData["Title"] = "Chi tiết lớp học";
+}
+
+<h2><i class="fas fa-info-circle"></i> Chi tiết lớp học</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-users"></i> Thông tin lớp học
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="150">Mã lớp:</th>
+                        <td><strong>@Model.MaLop</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Tên lớp:</th>
+                        <td>@Model.TenLop</td>
+                    </tr>
+                    <tr>
+                        <th>Năm nhập học:</th>
+                        <td>@Model.NamNhapHoc</td>
+                    </tr>
+                    <tr>
+                        <th>Sĩ số:</th>
+                        <td><span class="badge bg-success fs-6">@Model.SiSo sinh viên</span></td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>@Model.Khoa?.TenKhoa</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        @if (Model.CoVanHocTaps.Any())
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <i class="fas fa-chalkboard-teacher"></i> Cố vấn học tập
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Giảng viên</th>
+                                <th>Từ ngày</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cv in Model.CoVanHocTaps)
+                            {
+                                <tr>
+                                    <td>@cv.GiangVien?.HoTen</td>
+                                    <td>@cv.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        @if (Model.SinhViens.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-graduate"></i> Danh sách sinh viên (Top 10)
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Mã SV</th>
+                                <th>Họ tên</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sv in Model.SinhViens.Take(10))
+                            {
+                                <tr>
+                                    <td>@sv.MaSV</td>
+                                    <td>@sv.HoTen</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (Model.SinhViens.Count > 10)
+                    {
+                        <small class="text-muted">Và @(Model.SinhViens.Count - 10) sinh viên khác...</small>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="mt-3">
+    @if (Context.Session.GetString("VaiTro") == "Admin")
+    {
+        <a asp-action="Edit" asp-route-id="@Model.MaLop" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Sửa
+        </a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>

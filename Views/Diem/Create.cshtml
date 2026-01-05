@@ -1,0 +1,355 @@
+﻿@model QuanLyDiemSinhVien.Models.Diem
+
+@{
+    ViewData["Title"] = "Nhập điểm";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-plus"></i> Nhập điểm cho sinh viên</h2>
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+        <i class="fas fa-file-excel"></i> Nhập từ Excel
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-keyboard"></i> Nhập điểm thủ công
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sinh viên <span class="text-danger">*</span></label>
+                            <select asp-for="MaSV" class="form-select" required>
+                                <option value="">-- Chọn sinh viên --</option>
+                                @foreach (var sv in ViewBag.SinhViens as List<QuanLyDiemSinhVien.Models.SinhVien>)
+                                {
+                                    <option value="@sv.MaSV">@sv.MaSV - @sv.HoTen</option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaSV" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Môn học <span class="text-danger">*</span></label>
+                            <select asp-for="MaMH" class="form-select" required>
+                                <option value="">-- Chọn môn học --</option>
+                                @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                                {
+                                    <option value="@mh.MaMH">@mh.TenMH (@mh.SoTinChi TC)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaMH" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HocKy" class="form-label">Học kỳ <span class="text-danger">*</span></label>
+                            <select asp-for="HocKy" class="form-select" required>
+                                <option value="">-- Chọn học kỳ --</option>
+                                <option value="1">Học kỳ 1</option>
+                                <option value="2">Học kỳ 2</option>
+                                <option value="3">Học kỳ 3</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NamHoc" class="form-label">Năm học <span class="text-danger">*</span></label>
+                            <input asp-for="NamHoc" type="number" class="form-control" min="2020" max="2030" required />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DiemChuyenCan" class="form-label">Điểm chuyên cần (10%)</label>
+                            <input asp-for="DiemChuyenCan" type="number" step="0.1" min="0" max="10" class="form-control" />
+                            <span asp-validation-for="DiemChuyenCan" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DiemQuaKy" class="form-label">Điểm quá kỳ (20%)</label>
+                            <input asp-for="DiemQuaKy" type="number" step="0.1" min="0" max="10" class="form-control" />
+                            <span asp-validation-for="DiemQuaKy" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DiemThi" class="form-label">Điểm thi (70%)</label>
+                            <input asp-for="DiemThi" type="number" step="0.1" min="0" max="10" class="form-control" />
+                            <span asp-validation-for="DiemThi" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Điểm tổng kết và xếp loại sẽ được tính tự động.
+                        <br><small>Công thức: TK = CC×10% + QK×20% + Thi×70%</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu điểm
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <i class="fas fa-lightbulb"></i> Hướng dẫn
+            </div>
+            <div class="card-body">
+                <h6>💡 Nhập nhanh nhiều sinh viên:</h6>
+                <p>Nếu cần nhập điểm cho cả lớp, hãy dùng tính năng <strong>"Nhập từ Excel"</strong>!</p>
+
+                <button type="button" class="btn btn-success w-100 mb-3" data-bs-toggle="modal" data-bs-target="#importExcelModal">
+                    <i class="fas fa-file-excel"></i> Mở Nhập từ Excel
+                </button>
+
+                <hr>
+
+                <h6>📋 Quy trình nhập thủ công:</h6>
+                <ol>
+                    <li>Chọn sinh viên</li>
+                    <li>Chọn môn học</li>
+                    <li>Nhập điểm CC, QK, Thi</li>
+                    <li>Nhấn Lưu</li>
+                </ol>
+
+                <hr>
+
+                <h6>⚠️ Lưu ý:</h6>
+                <ul class="mb-0">
+                    <li>Điểm từ 0-10</li>
+                    <li>Có thể để trống</li>
+                    <li>Không nhập trùng</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Upload Excel -->
+<div class="modal fade" id="importExcelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-excel"></i> Nhập điểm từ Excel
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Bước 1: Chọn thông tin -->
+                <div id="step1">
+                    <h6 class="mb-3"><i class="fas fa-info-circle"></i> Bước 1: Chọn thông tin</h6>
+                    <form id="formSelectInfo">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Lớp học <span class="text-danger">*</span></label>
+                                <select id="selectLop" class="form-select" required>
+                                    <option value="">-- Chọn lớp --</option>
+                                    @if (ViewBag.SinhViens is List<QuanLyDiemSinhVien.Models.SinhVien> sinhViens)
+                                    {
+                                        var lops = sinhViens.Select(s => new { s.MaLop, s.LopHoc?.TenLop }).Distinct();
+                                        @foreach (var lop in lops)
+                                        {
+                                            <option value="@lop.MaLop">@lop.TenLop</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Môn học <span class="text-danger">*</span></label>
+                                <select id="selectMonHoc" class="form-select" required>
+                                    <option value="">-- Chọn môn --</option>
+                                    @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                                    {
+                                        <option value="@mh.MaMH">@mh.TenMH</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Học kỳ <span class="text-danger">*</span></label>
+                                <select id="selectHocKy" class="form-select" required>
+                                    <option value="1">Học kỳ 1</option>
+                                    <option value="2">Học kỳ 2</option>
+                                    <option value="3">Học kỳ 3 (Hè)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Năm học <span class="text-danger">*</span></label>
+                                <input type="number" id="inputNamHoc" class="form-control"
+                                       value="2024" min="2020" max="2030" required />
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-primary" onclick="downloadTemplate()">
+                                <i class="fas fa-download"></i> Tải file Excel mẫu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Bước 2: Upload file -->
+                <div id="step2">
+                    <h6 class="mb-3"><i class="fas fa-upload"></i> Bước 2: Upload file Excel đã điền điểm</h6>
+                    <form id="formUploadExcel" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Chọn file Excel</label>
+                            <input type="file" id="fileExcel" class="form-control"
+                                   accept=".xlsx,.xls" required />
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> Chỉ chấp nhận file .xlsx hoặc .xls (tối đa 5MB)
+                            </div>
+                        </div>
+                        <div id="uploadProgress" class="d-none mb-3">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="uploadResult" class="d-none"></div>
+                    </form>
+                </div>
+
+                <!-- Hướng dẫn -->
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-lightbulb"></i> Hướng dẫn:</h6>
+                    <ol class="mb-0">
+                        <li>Chọn <strong>Lớp, Môn học, Học kỳ, Năm học</strong></li>
+                        <li>Nhấn <strong>"Tải file Excel mẫu"</strong> để tải template có sẵn danh sách sinh viên</li>
+                        <li>Mở file Excel, điền điểm vào các cột CC, QK, Thi</li>
+                        <li>Lưu file và quay lại đây</li>
+                        <li>Chọn file đã điền và nhấn <strong>"Upload & Nhập điểm"</strong></li>
+                        <li>Hệ thống sẽ tự động kiểm tra và nhập điểm cho toàn bộ lớp</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Đóng
+                </button>
+                <button type="button" class="btn btn-success" onclick="uploadExcel()">
+                    <i class="fas fa-upload"></i> Upload & Nhập điểm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function downloadTemplate() {
+            var maLop = $('#selectLop').val();
+            var maMH = $('#selectMonHoc').val();
+            var hocKy = $('#selectHocKy').val();
+            var namHoc = $('#inputNamHoc').val();
+
+            if (!maLop || !maMH) {
+                alert('⚠️ Vui lòng chọn Lớp và Môn học!');
+                return;
+            }
+
+            // Hiện tại chỉ thông báo (chưa có chức năng thực)
+            alert('✅ Chức năng tải template đang phát triển!\n\n' +
+                  '📋 Thông tin đã chọn:\n' +
+                  '• Lớp: ' + $('#selectLop option:selected').text() + '\n' +
+                  '• Môn: ' + $('#selectMonHoc option:selected').text() + '\n' +
+                  '• Học kỳ: ' + hocKy + '\n' +
+                  '• Năm: ' + namHoc + '\n\n' +
+                  '💡 File Excel sẽ có sẵn danh sách sinh viên của lớp này!');
+
+            // TODO: Gọi API tải template
+            // window.location.href = '/Diem/DownloadTemplate?maLop=' + maLop + '&maMH=' + maMH + '&hocKy=' + hocKy + '&namHoc=' + namHoc;
+        }
+
+        function uploadExcel() {
+            var fileInput = $('#fileExcel')[0];
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('⚠️ Vui lòng chọn file Excel!');
+                return;
+            }
+
+            var file = fileInput.files[0];
+            var fileName = file.name;
+            var fileExt = fileName.split('.').pop().toLowerCase();
+
+            // Kiểm tra định dạng file
+            if (fileExt !== 'xlsx' && fileExt !== 'xls') {
+                alert('❌ Chỉ chấp nhận file Excel (.xlsx, .xls)!');
+                return;
+            }
+
+            // Kiểm tra kích thước file (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('❌ File không được vượt quá 5MB!\n\nKích thước hiện tại: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB');
+                return;
+            }
+
+            // Hiện tại chỉ thông báo (chưa có chức năng thực)
+            alert('✅ Chức năng upload đang phát triển!\n\n' +
+                  '📁 File: ' + fileName + '\n' +
+                  '📊 Kích thước: ' + (file.size / 1024).toFixed(2) + ' KB\n\n' +
+                  '💡 Khi chức năng hoàn thiện, hệ thống sẽ:\n' +
+                  '• Kiểm tra dữ liệu tự động\n' +
+                  '• Báo lỗi nếu có\n' +
+                  '• Nhập điểm cho toàn bộ sinh viên trong file');
+
+            // TODO: Upload file qua AJAX
+            /*
+            var formData = new FormData();
+            formData.append('file', file);
+            formData.append('maMH', $('#selectMonHoc').val());
+            formData.append('hocKy', $('#selectHocKy').val());
+            formData.append('namHoc', $('#inputNamHoc').val());
+
+            $('#uploadProgress').removeClass('d-none');
+            $('.progress-bar').css('width', '30%');
+
+            $.ajax({
+                url: '/Diem/ImportExcel',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                xhr: function() {
+                    var xhr = new window.XMLHttpRequest();
+                    xhr.upload.addEventListener("progress", function(evt) {
+                        if (evt.lengthComputable) {
+                            var percentComplete = (evt.loaded / evt.total) * 100;
+                            $('.progress-bar').css('width', percentComplete + '%');
+                        }
+                    }, false);
+                    return xhr;
+                },
+                success: function(data) {
+                    $('#uploadProgress').addClass('d-none');
+                    if (data.success) {
+                        alert('✅ Upload thành công!\n\nĐã nhập điểm cho ' + data.count + ' sinh viên.');
+                        window.location.href = '/Diem/Index';
+                    } else {
+                        alert('❌ ' + data.message);
+                    }
+                },
+                error: function() {
+                    $('#uploadProgress').addClass('d-none');
+                    alert('❌ Upload thất bại! Vui lòng thử lại.');
+                }
+            });
+            */
+        }
+    </script>
+}

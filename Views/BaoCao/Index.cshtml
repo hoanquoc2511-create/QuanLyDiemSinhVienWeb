@@ -1,0 +1,220 @@
+﻿@model QuanLyDiemSinhVien.Models.ThongKeViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo thống kê";
+}
+
+<h2><i class="fas fa-chart-bar"></i> Báo cáo thống kê</h2>
+
+<!-- Thống kê tổng quan -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-user-graduate fa-3x mb-2"></i>
+                <h3>@Model.TongSoSinhVien</h3>
+                <p class="mb-0">Sinh viên</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <i class="fas fa-chalkboard-teacher fa-3x mb-2"></i>
+                <h3>@Model.TongSoGiangVien</h3>
+                <p class="mb-0">Giảng viên</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <i class="fas fa-book fa-3x mb-2"></i>
+                <h3>@Model.TongSoMonHoc</h3>
+                <p class="mb-0">Môn học</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-school fa-3x mb-2"></i>
+                <h3>@Model.TongSoLopHoc</h3>
+                <p class="mb-0">Lớp học</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê theo xếp loại -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-chart-pie"></i> Phân bổ xếp loại
+            </div>
+            <div class="card-body">
+                <canvas id="chartXepLoai" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê theo khoa -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-building"></i> Thống kê theo khoa
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tên khoa</th>
+                                <th>Sinh viên</th>
+                                <th>Giảng viên</th>
+                                <th>Môn học</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ThongKeTheoKhoa)
+                            {
+                                <tr>
+                                    <td><strong>@item.TenKhoa</strong></td>
+                                    <td>@item.SoSinhVien</td>
+                                    <td>@item.SoGiangVien</td>
+                                    <td>@item.SoMonHoc</td>
+                                    <td>
+                                        <a asp-action="ThongKeTheoKhoa" asp-route-maKhoa="@item.MaKhoa"
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-chart-line"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê theo môn học -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-book-open"></i> Top 10 môn học
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tên môn học</th>
+                                <th>Điểm TB</th>
+                                <th>SV đạt</th>
+                                <th>SV không đạt</th>
+                                <th>Tỷ lệ đạt</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ThongKeTheoMonHoc)
+                            {
+                                var tongSV = item.SoSinhVienDat + item.SoSinhVienKhongDat;
+                                var tyLeDat = tongSV > 0 ? Math.Round((double)item.SoSinhVienDat / tongSV * 100, 1) : 0;
+                                <tr>
+                                    <td><strong>@item.TenMH</strong></td>
+                                    <td>@item.DiemTrungBinh.ToString("F2")</td>
+                                    <td><span class="badge bg-success">@item.SoSinhVienDat</span></td>
+                                    <td><span class="badge bg-danger">@item.SoSinhVienKhongDat</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: @tyLeDat%">
+                                                @tyLeDat%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a asp-action="ThongKeTheoMonHoc" asp-route-maMH="@item.MaMH"
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-chart-line"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Báo cáo khác -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <i class="fas fa-file-alt"></i> Báo cáo khác
+            </div>
+            <div class="card-body">
+                <a asp-action="BangDiemTongKet" class="btn btn-primary">
+                    <i class="fas fa-table"></i> Bảng điểm tổng kết theo lớp
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Biểu đồ xếp loại
+        var ctx = document.getElementById('chartXepLoai').getContext('2d');
+        var chartXepLoai = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Xuất sắc', 'Giỏi', 'Khá', 'Trung bình', 'Yếu'],
+                datasets: [{
+                    label: 'Số sinh viên',
+                    data: [@Model.SoSinhVienXuatSac, @Model.SoSinhVienGioi, @Model.SoSinhVienKha,
+        @Model.SoSinhVienTrungBinh, @Model.SoSinhVienYeu],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(0, 123, 255, 0.8)',
+                        'rgba(23, 162, 184, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(40, 167, 69)',
+                        'rgb(0, 123, 255)',
+                        'rgb(23, 162, 184)',
+                        'rgb(255, 193, 7)',
+                        'rgb(220, 53, 69)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

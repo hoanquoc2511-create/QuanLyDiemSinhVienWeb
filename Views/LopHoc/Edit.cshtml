@@ -1,0 +1,68 @@
+﻿@model QuanLyDiemSinhVien.Models.LopHoc
+
+@{
+    ViewData["Title"] = "Sửa lớp học";
+}
+
+<h2><i class="fas fa-edit"></i> Sửa thông tin lớp học</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="MaLop" />
+                    <input type="hidden" asp-for="SiSo" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mã lớp</label>
+                            <input value="@Model.MaLop" class="form-control" disabled />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TenLop" class="form-label"></label>
+                            <input asp-for="TenLop" class="form-control" />
+                            <span asp-validation-for="TenLop" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NamNhapHoc" class="form-label"></label>
+                            <input asp-for="NamNhapHoc" type="number" class="form-control" min="2000" max="2030" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sĩ số hiện tại</label>
+                            <input value="@Model.SiSo" class="form-control" disabled />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaKhoa" class="form-label">Khoa</label>
+                        <select asp-for="MaKhoa" class="form-select">
+                            <option value="">-- Chọn khoa --</option>
+                            @foreach (var khoa in ViewBag.Khoas as List<QuanLyDiemSinhVien.Models.Khoa>)
+                            {
+                                <option value="@khoa.MaKhoa">@khoa.TenKhoa</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cập nhật
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

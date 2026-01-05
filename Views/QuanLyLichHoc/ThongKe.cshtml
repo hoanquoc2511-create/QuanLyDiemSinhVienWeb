@@ -1,0 +1,228 @@
+﻿@{
+    ViewData["Title"] = "Thống kê lịch học";
+    var thongKe = ViewBag.ThongKe as IEnumerable<dynamic>;
+    var monHocChuaCoGV = ViewBag.MonHocChuaCoGV as IEnumerable<QuanLyDiemSinhVien.Models.MonHoc>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-chart-pie"></i> Thống kê lịch học</h2>
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<!-- Khối lượng công việc giảng viên -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-chalkboard-teacher"></i> Khối lượng công việc của giảng viên
+    </div>
+    <div class="card-body">
+        @if (thongKe != null && thongKe.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã GV</th>
+                            <th>Họ tên</th>
+                            <th>Khoa</th>
+                            <th>Số môn đang dạy</th>
+                            <th>Tổng tín chỉ</th>
+                            <th>Số lịch học</th>
+                            <th>Đánh giá</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt = 1;
+                            var sortedThongKe = thongKe.OrderByDescending(t => (int)t.TongTinChi);
+                        }
+                        @foreach (var item in sortedThongKe)
+                        {
+                            var tongTinChi = (int)item.TongTinChi;
+                            var mauSac = tongTinChi >= 15 ? "danger" :
+                            tongTinChi >= 10 ? "warning" :
+                            tongTinChi > 0 ? "success" : "secondary";
+                            var danhGia = tongTinChi >= 15 ? "Quá tải" :
+                            tongTinChi >= 10 ? "Vừa phải" :
+                            tongTinChi > 0 ? "Hợp lý" : "Chưa phân công";
+
+                            <tr>
+                                <td>@stt</td>
+                                <td><strong>@item.MaGV</strong></td>
+                                <td>@item.HoTen</td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.TenKhoa</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@item.SoMonDang môn</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@mauSac">@item.TongTinChi TC</span>
+                                </td>
+                                <td>@item.SoLichHoc</td>
+                                <td>
+                                    <span class="badge bg-@mauSac">@danhGia</span>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Biểu đồ phân bổ -->
+            <hr>
+            <h5>Phân bổ khối lượng công việc</h5>
+            <canvas id="chartKhoiLuong" height="80"></canvas>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Chưa có dữ liệu thống kê.
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Môn học chưa có giảng viên -->
+<div class="card">
+    <div class="card-header bg-warning text-dark">
+        <i class="fas fa-exclamation-triangle"></i> Môn học chưa có giảng viên phụ trách
+    </div>
+    <div class="card-body">
+        @if (monHocChuaCoGV != null && monHocChuaCoGV.Any())
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-circle"></i>
+                Có <strong>@monHocChuaCoGV.Count()</strong> môn học chưa được phân công giảng viên!
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã môn</th>
+                            <th>Tên môn học</th>
+                            <th>Khoa</th>
+                            <th>Tín chỉ</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt2 = 1;
+                        }
+                        @foreach (var item in monHocChuaCoGV)
+                        {
+                            <tr>
+                                <td>@stt2</td>
+                                <td><strong>@item.MaMH</strong></td>
+                                <td>@item.TenMH</td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.Khoa?.TenKhoa</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@item.SoTinChi TC</span>
+                                </td>
+                                <td>
+                                    <a asp-action="Create"
+                                       asp-route-maMH="@item.MaMH"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus"></i> Phân công
+                                    </a>
+                                </td>
+                            </tr>
+                            stt2++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                Tất cả môn học đã được phân công giảng viên!
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        @if (thongKe != null && thongKe.Any())
+        {
+            <text>
+                var ctx = document.getElementById('chartKhoiLuong').getContext('2d');
+                var chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [@Html.Raw(string.Join(",", thongKe.Select(t => $"'{t.HoTen}'")))],
+                        datasets: [{
+                            label: 'Tổng tín chỉ',
+                            data: [@Html.Raw(string.Join(",", thongKe.Select(t => t.TongTinChi)))],
+                            backgroundColor: function(context) {
+                                var value = context.parsed.y;
+                                return value >= 15 ? 'rgba(220, 53, 69, 0.8)' :
+                                       value >= 10 ? 'rgba(255, 193, 7, 0.8)' :
+                                       value > 0 ? 'rgba(40, 167, 69, 0.8)' :
+                                       'rgba(108, 117, 125, 0.8)';
+                            },
+                            borderColor: function(context) {
+                                var value = context.parsed.y;
+                                return value >= 15 ? 'rgb(220, 53, 69)' :
+                                       value >= 10 ? 'rgb(255, 193, 7)' :
+                                       value > 0 ? 'rgb(40, 167, 69)' :
+                                       'rgb(108, 117, 125)';
+                            },
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 3
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Số tín chỉ'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Giảng viên'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: function(context) {
+                                        var value = context.parsed.y;
+                                        if (value >= 15) return ' Quá tải';
+                                        if (value >= 10) return ' Vừa phải';
+                                        if (value > 0) return ' Hợp lý';
+                                        return 'Chưa phân công';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            </text>
+        }
+    </script>
+}

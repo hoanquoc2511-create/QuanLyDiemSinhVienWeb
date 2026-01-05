@@ -1,0 +1,274 @@
+﻿@model IEnumerable<QuanLyDiemSinhVien.Models.Diem>
+
+@{
+    ViewData["Title"] = "Quản lý điểm";
+    var vaiTro = Context.Session.GetString("VaiTro");
+    var gpa = ViewBag.GPA as QuanLyDiemSinhVien.Models.GPAViewModel;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-star"></i> @(vaiTro == "SinhVien" ? "Bảng điểm của tôi" : "Quản lý điểm")</h2>
+    <div>
+        @if (vaiTro == "Admin" || vaiTro == "GiangVien")
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nhập điểm
+            </a>
+        }
+        @if (Model.Any() && vaiTro != "SinhVien")
+        {
+            <a asp-action="ExportExcel"
+               asp-route-search="@Context.Request.Query["search"]"
+               asp-route-maKhoa="@Context.Request.Query["maKhoa"]"
+               asp-route-maLop="@Context.Request.Query["maLop"]"
+               asp-route-maSV="@Context.Request.Query["maSV"]"
+               asp-route-maMH="@Context.Request.Query["maMH"]"
+               asp-route-hocKy="@Context.Request.Query["hocKy"]"
+               asp-route-namHoc="@Context.Request.Query["namHoc"]"
+               class="btn btn-success">
+                <i class="fas fa-file-excel"></i> Xuất Excel
+            </a>
+        }
+    </div>
+</div>
+
+<!-- GPA CHO SINH VIÊN -->
+@if (vaiTro == "SinhVien" && gpa != null && gpa.SoMonHoc > 0)
+{
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white">
+            <i class="fas fa-chart-line"></i> Kết quả học tập tổng hợp
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-light">
+                        <h5 class="text-muted mb-0">GPA (Thang 10)</h5>
+                        <h2 class="text-primary mb-0">@gpa.GPA10.ToString("F2")</h2>
+                        <span class="badge bg-@(gpa.XepLoai10 == "Xuất sắc" ? "success" :
+                                               gpa.XepLoai10 == "Giỏi" ? "primary" :
+                                               gpa.XepLoai10 == "Khá" ? "info" :
+                                               gpa.XepLoai10 == "Trung bình" ? "warning" : "danger")">
+                            @gpa.XepLoai10
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-light">
+                        <h5 class="text-muted mb-0">GPA (Thang 4)</h5>
+                        <h2 class="text-success mb-0">@gpa.GPA4.ToString("F2")</h2>
+                        <span class="badge bg-@(gpa.XepLoai4 == "Xuất sắc" ? "success" :
+                                               gpa.XepLoai4 == "Giỏi" ? "primary" :
+                                               gpa.XepLoai4 == "Khá" ? "info" :
+                                               gpa.XepLoai4 == "Trung bình" ? "warning" : "danger")">
+                            @gpa.XepLoai4
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-light">
+                        <h5 class="text-muted mb-0">Tổng tín chỉ</h5>
+                        <h2 class="text-info mb-0">@gpa.TongTinChi</h2>
+                        <small class="text-muted">TC</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded p-3 bg-light">
+                        <h5 class="text-muted mb-0">Số môn học</h5>
+                        <h2 class="text-warning mb-0">@gpa.SoMonHoc</h2>
+                        <small class="text-muted">Môn</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-3">
+            <!-- FORM CHO ADMIN/GIẢNG VIÊN -->
+            @if (vaiTro != "SinhVien")
+            {
+                <div class="col-md-3">
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Tìm kiếm SV, môn học..."
+                           value="@Context.Request.Query["search"]" />
+                </div>
+
+                <div class="col-md-2">
+                    <select name="maKhoa" class="form-select">
+                        <option value="">-- Khoa --</option>
+                        @foreach (var khoa in ViewBag.Khoas as List<QuanLyDiemSinhVien.Models.Khoa>)
+                        {
+                            <option value="@khoa.MaKhoa" selected="@(Context.Request.Query["maKhoa"] == khoa.MaKhoa)">@khoa.TenKhoa</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select name="maLop" class="form-select">
+                        <option value="">-- Lớp --</option>
+                        @foreach (var lop in ViewBag.LopHocs as List<QuanLyDiemSinhVien.Models.LopHoc>)
+                        {
+                            <option value="@lop.MaLop" selected="@(Context.Request.Query["maLop"] == lop.MaLop)">@lop.TenLop</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select name="maSV" class="form-select">
+                        <option value="">-- SV --</option>
+                        @foreach (var sv in ViewBag.SinhViens as List<QuanLyDiemSinhVien.Models.SinhVien>)
+                        {
+                            <option value="@sv.MaSV" selected="@(Context.Request.Query["maSV"] == sv.MaSV)">@sv.MaSV</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <!-- FORM CHO SINH VIÊN - CHỈ MÔN HỌC -->
+            <div class="col-md-@(vaiTro == "SinhVien" ? "4" : "1")">
+                <select name="maMH" class="form-select">
+                    <option value="">@(vaiTro == "SinhVien" ? "-- Tất cả môn học --" : "MH")</option>
+                    @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                    {
+                        <option value="@mh.MaMH" selected="@(Context.Request.Query["maMH"] == mh.MaMH)">@mh.TenMH</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-@(vaiTro == "SinhVien" ? "3" : "1")">
+                <select name="hocKy" class="form-select">
+                    <option value="">@(vaiTro == "SinhVien" ? "-- Tất cả học kỳ --" : "HK")</option>
+                    <option value="1" selected="@(Context.Request.Query["hocKy"] == "1")">HK 1</option>
+                    <option value="2" selected="@(Context.Request.Query["hocKy"] == "2")">HK 2</option>
+                    <option value="3" selected="@(Context.Request.Query["hocKy"] == "3")">HK 3</option>
+                </select>
+            </div>
+
+            <div class="col-md-@(vaiTro == "SinhVien" ? "3" : "1")">
+                <input type="number"
+                       name="namHoc"
+                       class="form-control"
+                       placeholder="@(vaiTro == "SinhVien" ? "Năm học" : "Năm")"
+                       value="@Context.Request.Query["namHoc"]"
+                       min="2020"
+                       max="2030" />
+            </div>
+
+            <div class="col-md-@(vaiTro == "SinhVien" ? "2" : "1")">
+                <button type="submit" class="btn btn-primary w-100" title="Tìm kiếm">
+                    <i class="fas fa-search"></i> @(vaiTro == "SinhVien" ? "Lọc" : "")
+                </button>
+            </div>
+        </form>
+
+        @if (Model.Any())
+        {
+            <div class="alert alert-light mb-3">
+                <i class="fas fa-info-circle"></i> Tìm thấy <strong>@Model.Count()</strong> kết quả
+                @if (!string.IsNullOrEmpty(Context.Request.Query["search"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maKhoa"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maLop"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maSV"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maMH"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["hocKy"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["namHoc"]))
+                {
+                    <a asp-action="Index" class="btn btn-sm btn-outline-secondary ms-2">
+                        <i class="fas fa-times"></i> Xóa bộ lọc
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        @if (vaiTro != "SinhVien")
+                        {
+                            <th>Mã SV</th>
+                            <th>Sinh viên</th>
+                            <th>Lớp</th>
+                        }
+                        <th>Môn học</th>
+                        <th>HK</th>
+                        <th>Năm</th>
+                        <th>CC</th>
+                        <th>QK</th>
+                        <th>Thi</th>
+                        <th>TK</th>
+                        <th>Điểm chữ</th>
+                        @if (vaiTro != "SinhVien")
+                        {
+                            <th></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            @if (vaiTro != "SinhVien")
+                            {
+                                <td><strong>@item.SinhVien?.MaSV</strong></td>
+                                <td>@item.SinhVien?.HoTen</td>
+                                <td><span class="badge bg-secondary">@item.SinhVien?.LopHoc?.TenLop</span></td>
+                            }
+                            <td><strong>@item.MonHoc?.TenMH</strong></td>
+                            <td>@item.HocKy</td>
+                            <td>@item.NamHoc</td>
+                            <td>@item.DiemChuyenCan?.ToString("F1")</td>
+                            <td>@item.DiemQuaKy?.ToString("F1")</td>
+                            <td>@item.DiemThi?.ToString("F1")</td>
+                            <td><strong>@item.DiemTongKet?.ToString("F2")</strong></td>
+                            <td>
+                                <span class="badge bg-dark fs-6">@item.XepLoai4</span>
+                            </td>
+                            @if (vaiTro != "SinhVien")
+                            {
+                                <td>
+                                    @if (vaiTro == "Admin" || vaiTro == "GiangVien")
+                                    {
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.MaDiem" class="btn btn-warning" title="Sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.MaDiem" class="btn btn-danger" title="Xóa">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                @if (!string.IsNullOrEmpty(Context.Request.Query["search"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maKhoa"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maLop"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maSV"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maMH"]))
+                {
+                    <span>Không tìm thấy kết quả phù hợp. </span>
+                    <a asp-action="Index" class="alert-link">Xóa bộ lọc</a>
+                }
+                else
+                {
+                    <span>@(vaiTro == "SinhVien" ? "Bạn chưa có điểm nào." : "Chưa có điểm nào.")</span>
+                }
+            </div>
+        }
+    </div>
+</div>

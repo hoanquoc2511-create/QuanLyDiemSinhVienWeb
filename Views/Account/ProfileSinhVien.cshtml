@@ -1,0 +1,163 @@
+﻿@model QuanLyDiemSinhVien.Models.SinhVien
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    var gpa = ViewBag.GPA as QuanLyDiemSinhVien.Models.GPAViewModel;
+}
+
+<h2><i class="fas fa-user-circle"></i> Thông tin cá nhân</h2>
+
+<div class="row">
+    <!-- Thông tin cá nhân -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-id-card"></i> Thông tin sinh viên
+            </div>
+            <div class="card-body text-center">
+                @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+                {
+                    <img src="@Model.AnhDaiDien" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;" alt="Avatar" />
+                }
+                else
+                {
+                    <div class="bg-secondary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 150px; height: 150px;">
+                        <i class="fas fa-user fa-4x text-white"></i>
+                    </div>
+                }
+                <h4>@Model.HoTen</h4>
+                <p class="text-muted">@Model.MaSV</p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Ngày sinh:</strong> @Model.NgaySinh.ToString("dd/MM/yyyy")</li>
+                <li class="list-group-item"><strong>Giới tính:</strong> @Model.GioiTinh</li>
+                <li class="list-group-item"><strong>Khóa học:</strong> @(Model.KhoaHoc.HasValue ? "K" + Model.KhoaHoc.Value : "Chưa cập nhật")</li>
+                <li class="list-group-item"><strong>Lớp:</strong> @Model.LopHoc?.TenLop</li>
+                <li class="list-group-item"><strong>Khoa:</strong> @Model.Khoa?.TenKhoa</li>
+                <li class="list-group-item"><strong>SĐT:</strong> @Model.SoDienThoai</li>
+                <li class="list-group-item"><strong>Email:</strong> @Model.Email</li>
+                <li class="list-group-item"><strong>Địa chỉ:</strong> @Model.DiaChi</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- GPA và Bảng điểm -->
+    <div class="col-md-8">
+        <!-- GPA Summary -->
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-chart-line"></i> Kết quả học tập
+            </div>
+            @if (gpa != null && gpa.SoMonHoc > 0)
+            {
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3 bg-light">
+                                <h5 class="text-muted mb-0">GPA (Thang 10)</h5>
+                                <h2 class="text-primary mb-0">@gpa.GPA10.ToString("F2")</h2>
+                                <span class="badge bg-@(gpa.XepLoai10 == "Xuất sắc" ? "success" :
+                                                       gpa.XepLoai10 == "Giỏi" ? "primary" :
+                                                       gpa.XepLoai10 == "Khá" ? "info" :
+                                                       gpa.XepLoai10 == "Trung bình" ? "warning" : "danger")">
+                                    @gpa.XepLoai10
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3 bg-light">
+                                <h5 class="text-muted mb-0">GPA (Thang 4)</h5>
+                                <h2 class="text-success mb-0">@gpa.GPA4.ToString("F2")</h2>
+                                <span class="badge bg-@(gpa.XepLoai4 == "Xuất sắc" ? "success" :
+                                                       gpa.XepLoai4 == "Giỏi" ? "primary" :
+                                                       gpa.XepLoai4 == "Khá" ? "info" :
+                                                       gpa.XepLoai4 == "Trung bình" ? "warning" : "danger")">
+                                    @gpa.XepLoai4
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3 bg-light">
+                                <h5 class="text-muted mb-0">Tổng tín chỉ</h5>
+                                <h2 class="text-info mb-0">@gpa.TongTinChi</h2>
+                                <small class="text-muted">TC</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3 bg-light">
+                                <h5 class="text-muted mb-0">Số môn học</h5>
+                                <h2 class="text-warning mb-0">@gpa.SoMonHoc</h2>
+                                <small class="text-muted">Môn</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card-body">
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> Bạn chưa có điểm. Điểm sẽ được cập nhật sau khi giảng viên nhập.
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Bảng điểm tóm tắt -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <i class="fas fa-table"></i> Bảng điểm gần đây
+            </div>
+            <div class="card-body">
+                @if (Model.Diems.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Môn học</th>
+                                    <th>HK</th>
+                                    <th>Năm</th>
+                                    <th>TK</th>
+                                    <th>Điểm chữ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var diem in Model.Diems.OrderByDescending(d => d.NamHoc).ThenByDescending(d => d.HocKy).Take(10))
+                                {
+                                    <tr>
+                                        <td><strong>@diem.MonHoc?.TenMH</strong></td>
+                                        <td>@diem.HocKy</td>
+                                        <td>@diem.NamHoc</td>
+                                        <td><strong>@diem.DiemTongKet?.ToString("F2")</strong></td>
+                                        <td>
+                                            <span class="badge bg-dark">@diem.XepLoai4</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <a asp-controller="Diem" asp-action="Index" class="btn btn-sm btn-primary">
+                        <i class="fas fa-eye"></i> Xem tất cả điểm
+                    </a>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Bạn chưa có điểm.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="ChangePassword" class="btn btn-warning">
+        <i class="fas fa-key"></i> Đổi mật khẩu
+    </a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-home"></i> Trang chủ
+    </a>
+</div>

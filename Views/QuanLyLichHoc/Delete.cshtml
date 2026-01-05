@@ -1,0 +1,79 @@
+﻿@model QuanLyDiemSinhVien.Models.GiangDay
+
+@{
+    ViewData["Title"] = "Xóa lịch học";
+}
+
+<h2 class="text-danger"><i class="fas fa-trash-alt"></i> Xóa lịch học</h2>
+
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <i class="fas fa-exclamation-triangle"></i> Xác nhận xóa lịch học
+    </div>
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <h5><i class="fas fa-exclamation-circle"></i> Bạn có chắc muốn xóa lịch học này?</h5>
+            <p class="mb-0">Hành động này không thể hoàn tác!</p>
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-3">Giảng viên:</dt>
+            <dd class="col-sm-9">
+                <strong>@Model.GiangVien?.HoTen</strong>
+                <span class="badge bg-secondary ms-2">@Model.GiangVien?.Khoa?.TenKhoa</span>
+            </dd>
+
+            <dt class="col-sm-3">Môn học:</dt>
+            <dd class="col-sm-9">
+                <strong>@Model.MonHoc?.TenMH</strong>
+                <span class="badge bg-info ms-2">@Model.MonHoc?.SoTinChi TC</span>
+            </dd>
+
+            <dt class="col-sm-3">Học kỳ:</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-primary">Học kỳ @Model.HocKy</span>
+            </dd>
+
+            <dt class="col-sm-3">Năm học:</dt>
+            <dd class="col-sm-9">
+                <strong>@Model.NamHoc</strong>
+            </dd>
+
+            <dt class="col-sm-3">Sinh viên đã đăng ký:</dt>
+            <dd class="col-sm-9">
+                @if (ViewBag.SoSVDangKy > 0)
+                {
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-users"></i> @ViewBag.SoSVDangKy sinh viên
+                    </span>
+                    <div class="alert alert-warning mt-2 mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Có sinh viên đã đăng ký môn học này. Hãy cân nhắc trước khi xóa!
+                    </div>
+                }
+                else
+                {
+                    <span class="badge bg-success">
+                        <i class="fas fa-check-circle"></i> Chưa có sinh viên đăng ký
+                    </span>
+                }
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" name="maGV" value="@Model.MaGV" />
+            <input type="hidden" name="maMH" value="@Model.MaMH" />
+            <input type="hidden" name="hocKy" value="@Model.HocKy" />
+            <input type="hidden" name="namHoc" value="@Model.NamHoc" />
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Hủy
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Xác nhận xóa
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

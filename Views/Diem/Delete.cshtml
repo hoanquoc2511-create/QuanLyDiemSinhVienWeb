@@ -1,0 +1,60 @@
+﻿@model QuanLyDiemSinhVien.Models.Diem
+
+@{
+    ViewData["Title"] = "Xóa điểm";
+}
+
+<h2 class="text-danger"><i class="fas fa-trash"></i> Xóa điểm</h2>
+
+<div class="alert alert-warning">
+    <i class="fas fa-exclamation-triangle"></i> Bạn có chắc chắn muốn xóa điểm này?
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Sinh viên:</dt>
+            <dd class="col-sm-9">@Model.SinhVien?.MaSV - @Model.SinhVien?.HoTen</dd>
+
+            <dt class="col-sm-3">Môn học:</dt>
+            <dd class="col-sm-9">@Model.MonHoc?.TenMH</dd>
+
+            <dt class="col-sm-3">Học kỳ:</dt>
+            <dd class="col-sm-9">@Model.HocKy / @Model.NamHoc</dd>
+
+            <dt class="col-sm-3">Điểm chuyên cần:</dt>
+            <dd class="col-sm-9">@Model.DiemChuyenCan?.ToString("F1")</dd>
+
+            <dt class="col-sm-3">Điểm quá kỳ:</dt>
+            <dd class="col-sm-9">@Model.DiemQuaKy?.ToString("F1")</dd>
+
+            <dt class="col-sm-3">Điểm thi:</dt>
+            <dd class="col-sm-9">@Model.DiemThi?.ToString("F1")</dd>
+
+            <dt class="col-sm-3">Điểm tổng kết:</dt>
+            <dd class="col-sm-9"><strong>@Model.DiemTongKet?.ToString("F2")</strong></dd>
+
+            <dt class="col-sm-3">Xếp loại:</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-@(Model.XepLoai == "Xuất sắc" ? "success" :
+                                       Model.XepLoai == "Giỏi" ? "primary" :
+                                       Model.XepLoai == "Khá" ? "info" :
+                                       Model.XepLoai == "Trung bình" ? "warning" : "danger")">
+                    @Model.XepLoai
+                </span>
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="MaDiem" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Xác nhận xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

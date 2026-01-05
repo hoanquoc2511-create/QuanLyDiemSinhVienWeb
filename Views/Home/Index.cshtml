@@ -1,0 +1,222 @@
+﻿@model QuanLyDiemSinhVien.Models.ThongKeViewModel
+
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="fas fa-home"></i> Trang chủ</h2>
+        <p class="text-muted">Chào mừng bạn đến với Hệ thống Quản lý Điểm Sinh viên</p>
+    </div>
+</div>
+
+@if (Context.Session.GetString("VaiTro") == "Admin")
+{
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">@Model.TongSoSinhVien</h3>
+                            <small>Sinh viên</small>
+                        </div>
+                        <i class="fas fa-user-graduate fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">@Model.TongSoGiangVien</h3>
+                            <small>Giảng viên</small>
+                        </div>
+                        <i class="fas fa-chalkboard-teacher fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">@Model.TongSoMonHoc</h3>
+                            <small>Môn học</small>
+                        </div>
+                        <i class="fas fa-book fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">@Model.TongSoLopHoc</h3>
+                            <small>Lớp học</small>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i> Thống kê xếp loại
+                </div>
+                <div class="card-body">
+                    <canvas id="xepLoaiChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i> Số sinh viên theo khoa
+                </div>
+                <div class="card-body">
+                    <canvas id="khoaChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-table"></i> Thống kê theo khoa
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Khoa</th>
+                                <th>Số sinh viên</th>
+                                <th>Số giảng viên</th>
+                                <th>Số môn học</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ThongKeTheoKhoa)
+                            {
+                                <tr>
+                                    <td>@item.TenKhoa</td>
+                                    <td><span class="badge bg-primary">@item.SoSinhVien</span></td>
+                                    <td><span class="badge bg-success">@item.SoGiangVien</span></td>
+                                    <td><span class="badge bg-info">@item.SoMonHoc</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Context.Session.GetString("VaiTro") == "GiangVien")
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chalkboard-teacher"></i> Thông tin giảng viên
+                </div>
+                <div class="card-body">
+                    <h4>Xin chào, @Context.Session.GetString("HoTen")</h4>
+                    <p class="text-muted">Chào mừng bạn đến với hệ thống quản lý điểm sinh viên</p>
+                    <div class="mt-4">
+                        <a asp-controller="Diem" asp-action="Index" class="btn btn-primary">
+                            <i class="fas fa-star"></i> Quản lý điểm
+                        </a>
+                        <a asp-controller="SinhVien" asp-action="Index" class="btn btn-info">
+                            <i class="fas fa-user-graduate"></i> Xem danh sách sinh viên
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Context.Session.GetString("VaiTro") == "SinhVien")
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-graduate"></i> Thông tin sinh viên
+                </div>
+                <div class="card-body">
+                    <h4>Xin chào, @Context.Session.GetString("HoTen")</h4>
+                    <p class="text-muted">Chào mừng bạn đến với hệ thống quản lý điểm sinh viên</p>
+                    <div class="mt-4">
+                        <a asp-controller="Diem" asp-action="Index" class="btn btn-primary">
+                            <i class="fas fa-star"></i> Xem điểm của tôi
+                        </a>
+                        <a asp-controller="Account" asp-action="Profile" class="btn btn-info">
+                            <i class="fas fa-id-card"></i> Thông tin cá nhân
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @if (Context.Session.GetString("VaiTro") == "Admin")
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // Biểu đồ xếp loại
+            var xepLoaiCtx = document.getElementById('xepLoaiChart').getContext('2d');
+            new Chart(xepLoaiCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Xuất sắc', 'Giỏi', 'Khá', 'Trung bình', 'Yếu'],
+                    datasets: [{
+                        data: [@Model.SoSinhVienXuatSac, @Model.SoSinhVienGioi, @Model.SoSinhVienKha, @Model.SoSinhVienTrungBinh, @Model.SoSinhVienYeu],
+                        backgroundColor: ['#28a745', '#17a2b8', '#ffc107', '#fd7e14', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+
+            // Biểu đồ theo khoa
+            var khoaCtx = document.getElementById('khoaChart').getContext('2d');
+            new Chart(khoaCtx, {
+                type: 'bar',
+                data: {
+                    labels: [@Html.Raw(string.Join(",", Model.ThongKeTheoKhoa.Select(k => $"'{k.TenKhoa}'")))],
+                    datasets: [{
+                        label: 'Số sinh viên',
+                        data: [@string.Join(",", Model.ThongKeTheoKhoa.Select(k => k.SoSinhVien))],
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

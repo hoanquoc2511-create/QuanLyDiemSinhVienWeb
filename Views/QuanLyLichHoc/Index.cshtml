@@ -1,0 +1,190 @@
+﻿@model IEnumerable<QuanLyDiemSinhVien.Models.GiangDay>
+
+@{
+    ViewData["Title"] = "Quản lý lịch học";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-calendar-week"></i> Quản lý lịch học</h2>
+    <div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Thêm lịch học
+        </a>
+        <a asp-action="ThongKe" class="btn btn-info">
+            <i class="fas fa-chart-pie"></i> Thống kê
+        </a>
+    </div>
+</div>
+
+<!-- Thống kê tổng quan -->
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h3>@ViewBag.TongLichHoc</h3>
+                <p class="mb-0">Tổng lịch học</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h3>@ViewBag.SoGiangVien</h3>
+                <p class="mb-0">Giảng viên</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h3>@ViewBag.SoMonHoc</h3>
+                <p class="mb-0">Môn học</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Form lọc -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Giảng viên</label>
+                <select name="maGV" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var gv in ViewBag.GiangViens as List<QuanLyDiemSinhVien.Models.GiangVien>)
+                    {
+                        <option value="@gv.MaGV" selected="@(Context.Request.Query["maGV"] == gv.MaGV)">
+                            @gv.HoTen
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Môn học</label>
+                <select name="maMH" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    @foreach (var mh in ViewBag.MonHocs as List<QuanLyDiemSinhVien.Models.MonHoc>)
+                    {
+                        <option value="@mh.MaMH" selected="@(Context.Request.Query["maMH"] == mh.MaMH)">
+                            @mh.TenMH
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Học kỳ</label>
+                <select name="hocKy" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="1" selected="@(Context.Request.Query["hocKy"] == "1")">HK 1</option>
+                    <option value="2" selected="@(Context.Request.Query["hocKy"] == "2")">HK 2</option>
+                    <option value="3" selected="@(Context.Request.Query["hocKy"] == "3")">HK 3</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Năm học</label>
+                <input type="number" name="namHoc" class="form-control"
+                       value="@Context.Request.Query["namHoc"]"
+                       placeholder="2024" min="2020" max="2030" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng danh sách -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <i class="fas fa-list"></i> Danh sách lịch học
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Giảng viên</th>
+                            <th>Khoa GV</th>
+                            <th>Môn học</th>
+                            <th>Tín chỉ</th>
+                            <th>Học kỳ</th>
+                            <th>Năm học</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td><strong>@item.GiangVien?.HoTen</strong></td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @item.GiangVien?.Khoa?.TenKhoa
+                                    </span>
+                                </td>
+                                <td>@item.MonHoc?.TenMH</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        @item.MonHoc?.SoTinChi TC
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">HK @item.HocKy</span>
+                                </td>
+                                <td>@item.NamHoc</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit"
+                                           asp-route-maGV="@item.MaGV"
+                                           asp-route-maMH="@item.MaMH"
+                                           asp-route-hocKy="@item.HocKy"
+                                           asp-route-namHoc="@item.NamHoc"
+                                           class="btn btn-warning" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete"
+                                           asp-route-maGV="@item.MaGV"
+                                           asp-route-maMH="@item.MaMH"
+                                           asp-route-hocKy="@item.HocKy"
+                                           asp-route-namHoc="@item.NamHoc"
+                                           class="btn btn-danger" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                @if (!string.IsNullOrEmpty(Context.Request.Query["maGV"]) ||
+               !string.IsNullOrEmpty(Context.Request.Query["maMH"]))
+                {
+                    <span>Không tìm thấy kết quả phù hợp. </span>
+                    <a asp-action="Index" class="alert-link">Xóa bộ lọc</a>
+                }
+                else
+                {
+                    <span>Chưa có lịch học nào.</span>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,67 @@
+﻿@model QuanLyDiemSinhVien.Models.SinhVien
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-id-card"></i> Thông tin cá nhân
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 text-center">
+                @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+                {
+                    <img src="@Model.AnhDaiDien" alt="Avatar" class="img-thumbnail mb-3" style="max-width: 200px;" />
+                }
+                else
+                {
+                    <div class="bg-light p-5 mb-3" style="border-radius: 10px;">
+                        <i class="fas fa-user fa-5x text-muted"></i>
+                    </div>
+                }
+            </div>
+            <div class="col-md-9">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="200">Mã sinh viên:</th>
+                        <td><strong>@Model.MaSV</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Họ tên:</th>
+                        <td>@Model.HoTen</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày sinh:</th>
+                        <td>@Model.NgaySinh.ToString("dd/MM/yyyy")</td>
+                    </tr>
+                    <tr>
+                        <th>Giới tính:</th>
+                        <td>@Model.GioiTinh</td>
+                    </tr>
+                    <tr>
+                        <th>Khoa:</th>
+                        <td>@Model.Khoa?.TenKhoa</td>
+                    </tr>
+                    <tr>
+                        <th>Lớp:</th>
+                        <td>@Model.LopHoc?.TenLop</td>
+                    </tr>
+                    <tr>
+                        <th>Số điện thoại:</th>
+                        <td>@Model.SoDienThoai</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <th>Địa chỉ:</th>
+                        <td>@Model.DiaChi</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
